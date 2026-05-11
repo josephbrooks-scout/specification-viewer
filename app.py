@@ -1,4 +1,5 @@
 import html
+import base64
 from pathlib import Path
 import streamlit as st
 import pandas as pd
@@ -170,24 +171,51 @@ st.markdown(
         color: var(--scout-text) !important;
     }
 
-    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(243, 239, 233, 0.96)) !important;
-        border: 2.5px solid rgba(12, 42, 63, 0.2) !important;
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"],
+    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] > div,
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
+        background: transparent !important;
+        border: 2px solid rgba(255, 85, 51, 0.45) !important;
         border-radius: 14px !important;
         padding: 1.5rem !important;
+        box-shadow: none !important;
     }
 
-    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"]:hover {
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"]:hover,
+    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]:hover {
         border-color: #ff5533 !important;
-        background: linear-gradient(135deg, rgba(255, 250, 247, 1), rgba(255, 245, 240, 0.98)) !important;
-        box-shadow: 0 4px 12px rgba(255, 85, 51, 0.15) !important;
+        background: transparent !important;
+        box-shadow: 0 0 0 2px rgba(255, 85, 51, 0.12) !important;
     }
 
-    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] span,
-    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] p {
-        color: #0a1f33 !important;
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] *,
+    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] *,
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] * {
+        color: #ff5533 !important;
         font-weight: 500 !important;
         font-size: 0.95rem !important;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] small,
+    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small {
+        color: rgba(255, 85, 51, 0.85) !important;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] button,
+    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button,
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] button {
+        background: transparent !important;
+        color: #ff5533 !important;
+        border: 1.5px solid rgba(255, 85, 51, 0.45) !important;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] button:hover,
+    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover,
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] button:hover {
+        background: rgba(255, 85, 51, 0.08) !important;
+        color: #ff5533 !important;
+        border-color: #ff5533 !important;
     }
 
     .stDataFrame {
@@ -732,51 +760,67 @@ logo_candidates = [
     "logo.png",
 ]
 logo_path = next((Path(__file__).with_name(name) for name in logo_candidates if Path(__file__).with_name(name).exists()), None)
-header_left, header_right = st.columns([0.15, 0.85])
 
-with header_left:
-    if logo_path is not None:
-        st.image(str(logo_path), use_container_width=True)
-    else:
-        st.caption(tr("logo_missing"))
-
-with header_right:
-    st.markdown(
-        f"""
-        <div class="header-wrap">
-            <div class="header-title">{tr('title')}</div>
-            <div class="header-subtitle">{tr('subtitle')}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+vehicle_candidates = [
+    "scout background.jpg",
+    "scout background.jpeg",
+    "background.jpg",
+    "background.jpeg",
+    "vehicle_background.jpg",
+    "vehicle_background.jpeg",
+    "scout_vehicle_front.png",
+    "scout_vehicle_front.jpg",
+    "scout_vehicle_front.jpeg",
+    "scout_vehicle_side.png",
+    "scout_vehicle_side.jpg",
+    "scout_vehicle_side.jpeg",
+    "vehicle_front.png",
+    "vehicle_front.jpg",
+    "vehicle_front.jpeg",
+]
+vehicle_path = next((Path(__file__).with_name(name) for name in vehicle_candidates if Path(__file__).with_name(name).exists()), None)
 
 xml_file = st.sidebar.file_uploader(tr("upload_xml"), type=["xml"])
 
+vehicle_bg_style = ""
+if vehicle_path is not None:
+    suffix = vehicle_path.suffix.lower().lstrip(".")
+    if suffix == "jpg":
+        suffix = "jpeg"
+    encoded_vehicle = base64.b64encode(vehicle_path.read_bytes()).decode("ascii")
+    vehicle_bg_style = (
+        "background-image: linear-gradient(140deg, rgba(12,42,63,0.30), rgba(255,85,51,0.15)), "
+        f"url('data:image/{suffix};base64,{encoded_vehicle}');"
+        " background-size: cover; background-position: center;"
+    )
+
 if not xml_file:
-    col1, col2, col3 = st.columns([0.4, 2.2, 0.4])
+    col1, col2, col3 = st.columns([0.2, 2.6, 0.2])
     with col2:
-        st.markdown("""
-        <div style="text-align: center; padding: 2.5rem 1.5rem; background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(243,239,233,0.98)); border-radius: 22px; border: 1.5px solid rgba(12,42,63,0.12);">
-            <div style="font-size: 3.2rem; margin-bottom: 1rem; color: #0a1f33; font-weight: 900; letter-spacing: -1px;">SCOUT</div>
-            <div style="font-size: 1.25rem; color: #2d4557; margin-bottom: 2rem; font-weight: 600; letter-spacing: 0.4px;">Specification Viewer</div>
-            
-            <div style="margin-bottom: 2rem; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(12,42,63,0.1);">
-                <div style="background: linear-gradient(135deg, rgba(12,42,63,0.16), rgba(12,42,63,0.12)); height: 220px; display: flex; align-items: center; justify-content: center; font-style: italic; color: #0a1f33; font-size: 0.95rem; font-weight: 500;">
-                    🚗 Scout Vehicles Featured Here
-                </div>
-            </div>
-            
-            <div style="background: linear-gradient(135deg, rgba(255,85,51,0.1), rgba(12,42,63,0.08)); border-radius: 16px; padding: 2rem 1.5rem; margin-bottom: 2rem; border: 1px solid rgba(255,85,51,0.2);">
-                <p style="color: #1b2f40; font-size: 1.05rem; line-height: 1.7; margin: 0; font-weight: 500;">
-                    Upload a Volkswagen / Scout XML specification file to explore procedures, blocks, steps, and diagnostic information in an intuitive IPPP-style layout.
-                </p>
-            </div>
-            <div style="color: #4f6372; font-size: 0.96rem; font-weight: 500; line-height: 1.6;">
-                📄 Select your XML file from the sidebar to get started
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        logo_html = ""
+        if logo_path is not None:
+            if logo_path.suffix.lower() == ".svg":
+                logo_svg = logo_path.read_text(encoding="utf-8")
+                logo_svg = logo_svg.replace('fill="#002733"', 'fill="#ff5533"')
+                logo_svg = logo_svg.replace("fill='#002733'", "fill='#ff5533'")
+                logo_svg = logo_svg.replace('width="174"', 'width="340"')
+                logo_svg = logo_svg.replace('height="100"', 'height="196"')
+                logo_html = f'<div style="display:flex; justify-content:center; margin-bottom:0.05rem; width:100%;">{logo_svg}</div>'
+            else:
+                logo_left, logo_center, logo_right = st.columns([1, 1.8, 1])
+                with logo_center:
+                    st.image(str(logo_path), width=340)
+
+        st.markdown(
+            f"""
+<div style="text-align: center; display: flex; flex-direction: column; align-items: center; padding: 0 0 0.7rem; margin-top: -0.2rem;">
+    {logo_html}
+    <div style="font-size: 1.58rem; color: #0a1f33; margin-top: -0.95rem; margin-bottom: 0.45rem; font-weight: 700; letter-spacing: 0.2px; width: 100%;">Specification Viewer</div>
+    {f'<div style="width: min(1240px, 94vw); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(12,42,63,0.1); height: 300px; {vehicle_bg_style}"></div>' if vehicle_bg_style else ''}
+</div>
+            """,
+            unsafe_allow_html=True,
+        )
     st.stop()
 
 try:
