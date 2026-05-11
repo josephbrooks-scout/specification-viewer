@@ -38,15 +38,18 @@ st.markdown(
     }
 
     .header-title {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #f7f4ef;
-        margin-bottom: 0.1rem;
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 0.15rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
     }
 
     .header-subtitle {
-        color: #d6cfc2;
-        font-size: 0.95rem;
+        color: #e8ddd0;
+        font-size: 0.98rem;
+        font-weight: 500;
+        letter-spacing: 0.3px;
     }
 
     .panel {
@@ -168,14 +171,23 @@ st.markdown(
     }
 
     section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] {
-        background: rgba(255, 255, 255, 0.9) !important;
-        border: 2px dashed rgba(12, 42, 63, 0.25) !important;
-        border-radius: 12px !important;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(243, 239, 233, 0.96)) !important;
+        border: 2.5px solid rgba(12, 42, 63, 0.2) !important;
+        border-radius: 14px !important;
+        padding: 1.5rem !important;
     }
 
     section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"]:hover {
-        border-color: rgba(255, 85, 51, 0.5) !important;
-        background: rgba(255, 245, 240, 0.95) !important;
+        border-color: #ff5533 !important;
+        background: linear-gradient(135deg, rgba(255, 250, 247, 1), rgba(255, 245, 240, 0.98)) !important;
+        box-shadow: 0 4px 12px rgba(255, 85, 51, 0.15) !important;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] span,
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] p {
+        color: #0a1f33 !important;
+        font-weight: 500 !important;
+        font-size: 0.95rem !important;
     }
 
     .stDataFrame {
@@ -742,18 +754,25 @@ with header_right:
 xml_file = st.sidebar.file_uploader(tr("upload_xml"), type=["xml"])
 
 if not xml_file:
-    col1, col2, col3 = st.columns([0.5, 1.5, 0.5])
+    col1, col2, col3 = st.columns([0.4, 2.2, 0.4])
     with col2:
         st.markdown("""
-        <div style="text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(243,239,233,0.98)); border-radius: 20px; border: 2px solid rgba(12,42,63,0.15);">
-            <div style="font-size: 3rem; margin-bottom: 1rem; color: #0c2a3f; font-weight: 800;">SCOUT</div>
-            <div style="font-size: 1.3rem; color: #2d4557; margin-bottom: 2.5rem; font-weight: 500; letter-spacing: 0.5px;">Specification Viewer</div>
-            <div style="background: linear-gradient(135deg, rgba(255,85,51,0.12), rgba(12,42,63,0.08)); border-radius: 16px; padding: 2.5rem 2rem; margin-bottom: 2rem; border: 1px solid rgba(255,85,51,0.2);">
-                <p style="color: #1b2f40; font-size: 1.05rem; line-height: 1.6; margin: 0; font-weight: 500;">
-                    Upload a Volkswagen / Scout XML specification file to begin exploring procedures, blocks, steps, and diagnostic information in an intuitive IPPP-style layout.
+        <div style="text-align: center; padding: 2.5rem 1.5rem; background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(243,239,233,0.98)); border-radius: 22px; border: 1.5px solid rgba(12,42,63,0.12);">
+            <div style="font-size: 3.2rem; margin-bottom: 1rem; color: #0a1f33; font-weight: 900; letter-spacing: -1px;">SCOUT</div>
+            <div style="font-size: 1.25rem; color: #2d4557; margin-bottom: 2rem; font-weight: 600; letter-spacing: 0.4px;">Specification Viewer</div>
+            
+            <div style="margin-bottom: 2rem; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(12,42,63,0.1);">
+                <div style="background: linear-gradient(90deg, #0a2a3f 0%, #0f3a4f 50%, #0a2a3f 100%); height: 220px; display: flex; align-items: center; justify-content: center; font-style: italic; color: #999; font-size: 0.95rem;">
+                    Scout Vehicles Featured Here
+                </div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, rgba(255,85,51,0.1), rgba(12,42,63,0.08)); border-radius: 16px; padding: 2rem 1.5rem; margin-bottom: 2rem; border: 1px solid rgba(255,85,51,0.2);">
+                <p style="color: #1b2f40; font-size: 1.05rem; line-height: 1.7; margin: 0; font-weight: 500;">
+                    Upload a Volkswagen / Scout XML specification file to explore procedures, blocks, steps, and diagnostic information in an intuitive IPPP-style layout.
                 </p>
             </div>
-            <div style="color: #4f6372; font-size: 0.95rem; font-weight: 500; line-height: 1.5;">
+            <div style="color: #4f6372; font-size: 0.96rem; font-weight: 500; line-height: 1.6;">
                 📄 Select your XML file from the sidebar to get started
             </div>
         </div>
