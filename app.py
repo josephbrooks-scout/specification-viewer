@@ -52,76 +52,91 @@ st.markdown(
     .panel {
         border: 1px solid rgba(12, 42, 63, 0.16);
         border-radius: 16px;
-        padding: 1rem;
-        background: rgba(255, 255, 255, 0.83);
+        padding: 1.25rem;
+        background: rgba(255, 255, 255, 0.88);
         backdrop-filter: blur(2px);
-        box-shadow: 0 10px 30px rgba(13, 29, 43, 0.08);
+        box-shadow: 0 6px 24px rgba(13, 29, 43, 0.06);
     }
 
     .sticky-panel {
         position: sticky;
-        top: 1rem;
+        top: 1.25rem;
     }
 
     .scroll-panel {
-        max-height: calc(100vh - 260px);
+        max-height: calc(100vh - 280px);
         overflow-y: auto;
-        padding-right: 0.35rem;
+        padding-right: 0.5rem;
     }
 
     .section-title {
-        font-size: 1.45rem;
-        font-weight: 700;
-        color: var(--scout-navy);
-        margin-bottom: 0.5rem;
-        line-height: 1.25;
-        letter-spacing: -0.3px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0a1f33;
+        margin-bottom: 0.6rem;
+        line-height: 1.3;
+        letter-spacing: -0.4px;
     }
 
     .muted-text {
-        color: #3d5364;
-        font-size: 0.95rem;
-        margin-bottom: 0.5rem;
-        line-height: 1.4;
+        color: #2d4557;
+        font-size: 0.96rem;
+        margin-bottom: 0.6rem;
+        line-height: 1.45;
         font-weight: 500;
+        letter-spacing: 0.1px;
     }
 
     .breadcrumb {
-        border: 1px solid rgba(12, 42, 63, 0.16);
-        border-radius: 10px;
-        padding: 0.75rem 0.9rem;
-        background: rgba(12, 42, 63, 0.06);
-        color: var(--scout-text);
-        margin-bottom: 1rem;
-        font-size: 0.92rem;
+        border: 1px solid rgba(12, 42, 63, 0.18);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        background: rgba(12, 42, 63, 0.05);
+        color: #1b2f40;
+        margin-bottom: 1.2rem;
+        font-size: 0.93rem;
+        line-height: 1.5;
+        font-weight: 500;
     }
 
     div.stButton > button {
         width: 100%;
         text-align: left;
         justify-content: flex-start;
+        align-items: center;
         border-radius: 12px;
-        padding: 0.58rem 0.8rem;
-        font-size: 0.92rem;
-        line-height: 1.3;
+        padding: 0.7rem 0.95rem;
+        font-size: 0.94rem;
+        line-height: 1.4;
         white-space: normal;
-        min-height: 2.75rem;
-        border: 1px solid rgba(12, 42, 63, 0.2);
-        color: var(--scout-navy);
-        background: rgba(255, 255, 255, 0.85);
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        min-height: 3rem;
+        border: 1.5px solid rgba(12, 42, 63, 0.22);
+        color: #0a1f33;
+        background: rgba(255, 255, 255, 0.92);
+        font-weight: 500;
+        letter-spacing: 0.2px;
     }
 
     div.stButton > button:hover {
-        border-color: rgba(255, 85, 51, 0.72);
-        box-shadow: 0 0 0 1px rgba(255, 85, 51, 0.24);
-        color: var(--scout-deep);
+        border-color: #ff5533;
+        box-shadow: 0 2px 8px rgba(255, 85, 51, 0.18);
+        color: #0a1f33;
+        background: rgba(255, 255, 255, 0.98);
     }
 
     div.stButton > button[kind="primary"] {
-        background: linear-gradient(180deg, #ff6542 0%, var(--scout-orange) 100%);
-        border-color: #ff5f3f;
-        color: #fff7f2;
+        background: linear-gradient(180deg, #ff6542 0%, #ff5533 100%);
+        border-color: #ff4f2a;
+        color: #ffffff;
         font-weight: 600;
+        box-shadow: 0 2px 6px rgba(255, 85, 51, 0.25);
+    }
+
+    div.stButton > button[kind="primary"]:hover {
+        background: linear-gradient(180deg, #ff5533 0%, #ff4d25 100%);
+        box-shadow: 0 4px 12px rgba(255, 85, 51, 0.35);
     }
 
     div[data-testid="stVerticalBlock"] {
@@ -152,27 +167,41 @@ st.markdown(
         color: var(--scout-text) !important;
     }
 
-    .stDataFrame {
-        border-radius: 8px;
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"] {
         background: rgba(255, 255, 255, 0.9) !important;
+        border: 2px dashed rgba(12, 42, 63, 0.25) !important;
+        border-radius: 12px !important;
     }
 
-    .stDataFrame tbody tr {
+    section[data-testid="stSidebar"] [data-testid="stFileUploadDropzone"]:hover {
+        border-color: rgba(255, 85, 51, 0.5) !important;
+        background: rgba(255, 245, 240, 0.95) !important;
+    }
+
+    .stDataFrame {
+        border-radius: 8px;
         background: rgba(255, 255, 255, 0.95) !important;
     }
 
+    .stDataFrame tbody tr {
+        background: rgba(255, 255, 255, 0.98) !important;
+        color: #0a1f33 !important;
+    }
+
     .stDataFrame tbody tr:hover {
-        background: rgba(12, 42, 63, 0.06) !important;
+        background: rgba(12, 42, 63, 0.08) !important;
     }
 
     .stDataFrame th {
-        background: rgba(12, 42, 63, 0.12) !important;
-        color: var(--scout-navy) !important;
-        font-weight: 600 !important;
+        background: linear-gradient(135deg, rgba(12, 42, 63, 0.16), rgba(12, 42, 63, 0.12)) !important;
+        color: #0a1f33 !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid rgba(12, 42, 63, 0.18) !important;
     }
 
     .stDataFrame td {
-        color: var(--scout-text) !important;
+        color: #1b2f40 !important;
+        font-weight: 500;
     }
 
     .stMarkdown {
@@ -713,7 +742,22 @@ with header_right:
 xml_file = st.sidebar.file_uploader(tr("upload_xml"), type=["xml"])
 
 if not xml_file:
-    st.info(tr("no_xml"))
+    col1, col2, col3 = st.columns([0.5, 1.5, 0.5])
+    with col2:
+        st.markdown("""
+        <div style="text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(243,239,233,0.98)); border-radius: 20px; border: 2px solid rgba(12,42,63,0.15);">
+            <div style="font-size: 3rem; margin-bottom: 1rem; color: #0c2a3f; font-weight: 800;">SCOUT</div>
+            <div style="font-size: 1.3rem; color: #2d4557; margin-bottom: 2.5rem; font-weight: 500; letter-spacing: 0.5px;">Specification Viewer</div>
+            <div style="background: linear-gradient(135deg, rgba(255,85,51,0.12), rgba(12,42,63,0.08)); border-radius: 16px; padding: 2.5rem 2rem; margin-bottom: 2rem; border: 1px solid rgba(255,85,51,0.2);">
+                <p style="color: #1b2f40; font-size: 1.05rem; line-height: 1.6; margin: 0; font-weight: 500;">
+                    Upload a Volkswagen / Scout XML specification file to begin exploring procedures, blocks, steps, and diagnostic information in an intuitive IPPP-style layout.
+                </p>
+            </div>
+            <div style="color: #4f6372; font-size: 0.95rem; font-weight: 500; line-height: 1.5;">
+                📄 Select your XML file from the sidebar to get started
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
     st.stop()
 
 try:
