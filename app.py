@@ -33,7 +33,7 @@ st.markdown(
         border: 1px solid rgba(12, 42, 63, 0.2);
         border-radius: 16px;
         padding: 1rem 1.25rem;
-        background: linear-gradient(115deg, rgba(12, 42, 63, 0.95), rgba(8, 27, 43, 0.96));
+        background: linear-gradient(115deg, rgba(12, 42, 63, 0.7), rgba(8, 27, 43, 0.72));
         margin-bottom: 1rem;
     }
 
@@ -762,8 +762,8 @@ if not xml_file:
             <div style="font-size: 1.25rem; color: #2d4557; margin-bottom: 2rem; font-weight: 600; letter-spacing: 0.4px;">Specification Viewer</div>
             
             <div style="margin-bottom: 2rem; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(12,42,63,0.1);">
-                <div style="background: linear-gradient(90deg, #0a2a3f 0%, #0f3a4f 50%, #0a2a3f 100%); height: 220px; display: flex; align-items: center; justify-content: center; font-style: italic; color: #999; font-size: 0.95rem;">
-                    Scout Vehicles Featured Here
+                <div style="background: linear-gradient(135deg, rgba(12,42,63,0.16), rgba(12,42,63,0.12)); height: 220px; display: flex; align-items: center; justify-content: center; font-style: italic; color: #0a1f33; font-size: 0.95rem; font-weight: 500;">
+                    🚗 Scout Vehicles Featured Here
                 </div>
             </div>
             
