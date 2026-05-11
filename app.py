@@ -9,8 +9,20 @@ st.set_page_config(page_title="Specification Viewer", layout="wide")
 st.markdown(
     """
     <style>
+    :root {
+        --scout-navy: #0c2a3f;
+        --scout-deep: #081b2b;
+        --scout-orange: #ff5533;
+        --scout-paper: #f3efe9;
+        --scout-mist: #e6ded2;
+        --scout-text: #1b2f40;
+    }
+
     .stApp {
-        background: linear-gradient(180deg, #081018 0%, #0d1620 100%);
+        background:
+            radial-gradient(1300px 600px at 110% -10%, rgba(255, 85, 51, 0.09), transparent 62%),
+            radial-gradient(900px 540px at -20% 30%, rgba(12, 42, 63, 0.14), transparent 72%),
+            linear-gradient(180deg, var(--scout-paper) 0%, #f8f5f0 100%);
     }
 
     section.main > div {
@@ -18,31 +30,32 @@ st.markdown(
     }
 
     .header-wrap {
-        border: 1px solid rgba(129, 176, 101, 0.25);
+        border: 1px solid rgba(12, 42, 63, 0.2);
         border-radius: 16px;
         padding: 1rem 1.25rem;
-        background: linear-gradient(135deg, rgba(25, 42, 31, 0.9), rgba(12, 20, 28, 0.98));
+        background: linear-gradient(115deg, rgba(12, 42, 63, 0.95), rgba(8, 27, 43, 0.96));
         margin-bottom: 1rem;
     }
 
     .header-title {
         font-size: 2rem;
         font-weight: 700;
-        color: #f4f7f2;
+        color: #f7f4ef;
         margin-bottom: 0.1rem;
     }
 
     .header-subtitle {
-        color: #a8b8aa;
+        color: #d6cfc2;
         font-size: 0.95rem;
     }
 
     .panel {
-        border: 1px solid rgba(129, 176, 101, 0.2);
+        border: 1px solid rgba(12, 42, 63, 0.16);
         border-radius: 16px;
         padding: 1rem;
-        background: rgba(10, 18, 26, 0.92);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+        background: rgba(255, 255, 255, 0.83);
+        backdrop-filter: blur(2px);
+        box-shadow: 0 10px 30px rgba(13, 29, 43, 0.08);
     }
 
     .sticky-panel {
@@ -51,29 +64,34 @@ st.markdown(
     }
 
     .scroll-panel {
-        max-height: calc(100vh - 230px);
+        max-height: calc(100vh - 260px);
         overflow-y: auto;
         padding-right: 0.35rem;
     }
 
     .section-title {
-        font-size: 1.35rem;
+        font-size: 1.45rem;
         font-weight: 700;
-        color: #f4f7f2;
-        margin-bottom: 0.25rem;
+        color: var(--scout-navy);
+        margin-bottom: 0.5rem;
+        line-height: 1.25;
+        letter-spacing: -0.3px;
     }
 
     .muted-text {
-        color: #99a5ab;
-        font-size: 0.92rem;
+        color: #3d5364;
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+        font-weight: 500;
     }
 
     .breadcrumb {
-        border: 1px solid rgba(129, 176, 101, 0.18);
+        border: 1px solid rgba(12, 42, 63, 0.16);
         border-radius: 10px;
         padding: 0.75rem 0.9rem;
-        background: rgba(23, 38, 29, 0.5);
-        color: #dbe6d5;
+        background: rgba(12, 42, 63, 0.06);
+        color: var(--scout-text);
         margin-bottom: 1rem;
         font-size: 0.92rem;
     }
@@ -82,28 +100,125 @@ st.markdown(
         width: 100%;
         text-align: left;
         justify-content: flex-start;
-        border-radius: 10px;
-        padding: 0.48rem 0.7rem;
-        font-size: 0.9rem;
-        border: 1px solid rgba(129, 176, 101, 0.18);
+        border-radius: 12px;
+        padding: 0.58rem 0.8rem;
+        font-size: 0.92rem;
+        line-height: 1.3;
+        white-space: normal;
+        min-height: 2.75rem;
+        border: 1px solid rgba(12, 42, 63, 0.2);
+        color: var(--scout-navy);
+        background: rgba(255, 255, 255, 0.85);
+    }
+
+    div.stButton > button:hover {
+        border-color: rgba(255, 85, 51, 0.72);
+        box-shadow: 0 0 0 1px rgba(255, 85, 51, 0.24);
+        color: var(--scout-deep);
+    }
+
+    div.stButton > button[kind="primary"] {
+        background: linear-gradient(180deg, #ff6542 0%, var(--scout-orange) 100%);
+        border-color: #ff5f3f;
+        color: #fff7f2;
+        font-weight: 600;
     }
 
     div[data-testid="stVerticalBlock"] {
-        gap: 0.35rem;
+        gap: 0.42rem;
+    }
+
+    div[data-testid="stExpander"] {
+        border: 1px solid rgba(12, 42, 63, 0.14);
+        border-radius: 12px;
+        background: rgba(12, 42, 63, 0.04);
+        overflow: hidden;
+    }
+
+    div[data-testid="stExpander"] > details > summary {
+        background: rgba(255, 255, 255, 0.85) !important;
+        color: var(--scout-navy) !important;
+    }
+
+    div[data-testid="stExpander"] > details > summary:hover {
+        background: rgba(12, 42, 63, 0.08) !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 239, 233, 0.98)) !important;
+    }
+
+    section[data-testid="stSidebar"] * {
+        color: var(--scout-text) !important;
     }
 
     .stDataFrame {
         border-radius: 8px;
+        background: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    .stDataFrame tbody tr {
+        background: rgba(255, 255, 255, 0.95) !important;
+    }
+
+    .stDataFrame tbody tr:hover {
+        background: rgba(12, 42, 63, 0.06) !important;
+    }
+
+    .stDataFrame th {
+        background: rgba(12, 42, 63, 0.12) !important;
+        color: var(--scout-navy) !important;
+        font-weight: 600 !important;
+    }
+
+    .stDataFrame td {
+        color: var(--scout-text) !important;
+    }
+
+    .stMarkdown {
+        color: var(--scout-text) !important;
+    }
+
+    .stMetric {
+        background: rgba(255, 255, 255, 0.9) !important;
+        color: var(--scout-text) !important;
     }
 
     div[data-baseweb="input"] > div,
     div[data-baseweb="select"] > div,
     textarea {
         border-radius: 10px !important;
+        border-color: rgba(12, 42, 63, 0.24) !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+        color: var(--scout-text) !important;
+    }
+
+    div[data-baseweb="input"] input,
+    div[data-baseweb="select"] input,
+    textarea {
+        color: var(--scout-text) !important;
     }
 
     hr {
-        border-color: rgba(129, 176, 101, 0.16);
+        border-color: rgba(12, 42, 63, 0.18);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        color: var(--scout-navy) !important;
+    }
+
+    p, span, div, a {
+        color: var(--scout-text) !important;
+    }
+
+    .stInfo, .stWarning, .stSuccess {
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid rgba(12, 42, 63, 0.16) !important;
+        border-radius: 12px !important;
+    }
+
+    .stInfo p, .stWarning p, .stSuccess p {
+        color: var(--scout-text) !important;
     }
     </style>
     """,
@@ -568,11 +683,18 @@ for key, value in {
         st.session_state[key] = value
 
 
-logo_path = Path(__file__).with_name("scout_logo.svg")
+logo_candidates = [
+    "scout_logo.svg",
+    "scout_logo.png",
+    "scout_logo.jpg",
+    "logo.svg",
+    "logo.png",
+]
+logo_path = next((Path(__file__).with_name(name) for name in logo_candidates if Path(__file__).with_name(name).exists()), None)
 header_left, header_right = st.columns([0.15, 0.85])
 
 with header_left:
-    if logo_path.exists():
+    if logo_path is not None:
         st.image(str(logo_path), use_container_width=True)
     else:
         st.caption(tr("logo_missing"))
@@ -635,29 +757,22 @@ with left:
     if st.button(doc_name, use_container_width=True, type="primary" if st.session_state.selected_kind == "document" else "secondary"):
         set_selection("document")
 
+    # Collapsible sections for better organization
     with st.expander(tr("document_info"), expanded=False):
-        if st.button(tr("document_info"), key="nav_document", use_container_width=True):
-            set_selection("document")
-        if st.button(tr("contacts"), key="nav_contacts", use_container_width=True):
-            set_selection("contacts")
-        if st.button(tr("revisions"), key="nav_revisions", use_container_width=True):
-            set_selection("revisions")
+        st.button(tr("document_info"), key="nav_document", use_container_width=True, on_click=lambda: set_selection("document"))
+        st.button(tr("contacts"), key="nav_contacts", use_container_width=True, on_click=lambda: set_selection("contacts"))
+        st.button(tr("revisions"), key="nav_revisions", use_container_width=True, on_click=lambda: set_selection("revisions"))
 
     with st.expander(tr("ib_description"), expanded=False):
-        if st.button(tr("variants"), key="nav_variants", use_container_width=True):
-            set_selection("variants")
-        if st.button(tr("objectives"), key="nav_objectives", use_container_width=True):
-            set_selection("objectives")
-        if st.button(tr("slaves"), key="nav_slaves", use_container_width=True):
-            set_selection("slaves")
+        st.button(tr("variants"), key="nav_variants", use_container_width=True, on_click=lambda: set_selection("variants"))
+        st.button(tr("objectives"), key="nav_objectives", use_container_width=True, on_click=lambda: set_selection("objectives"))
+        st.button(tr("slaves"), key="nav_slaves", use_container_width=True, on_click=lambda: set_selection("slaves"))
 
     with st.expander(tr("diagnostic_info"), expanded=False):
-        if st.button(tr("diagnostic_info"), key="nav_diag", use_container_width=True):
-            set_selection("diagnostic_info")
+        st.button(tr("diagnostic_info"), key="nav_diag", use_container_width=True, on_click=lambda: set_selection("diagnostic_info"))
 
     with st.expander(tr("environment"), expanded=False):
-        if st.button(tr("environment"), key="nav_env", use_container_width=True):
-            set_selection("environment")
+        st.button(tr("environment"), key="nav_env", use_container_width=True, on_click=lambda: set_selection("environment"))
 
     st.markdown("---")
     st.markdown(f'<div class="section-title">{tr("procedures")}</div>', unsafe_allow_html=True)
@@ -668,18 +783,8 @@ with left:
     for p_index, procedure in enumerate(procedures):
         procedure_name = get_child_text(procedure, "NAME") or f"Procedure {p_index + 1}"
         translated_procedure = translate_text(procedure_name)
-
-        st.markdown(f"**{translated_procedure}**")
-
-        if st.button(
-            translated_procedure,
-            key=f"procedure_{p_index}",
-            use_container_width=True,
-            type="primary" if st.session_state.selected_kind == "procedure" and st.session_state.selected_procedure_index == p_index else "secondary",
-        ):
-            set_selection("procedure", selected_procedure_index=p_index)
-
         procedure_blocks = procedure.findall(".//BLOCK")
+        visible_blocks = []
 
         for b_index, block in enumerate(blocks):
             if block not in procedure_blocks:
@@ -687,66 +792,53 @@ with left:
 
             block_name = get_child_text(block, "NAME") or f"Block {b_index + 1}"
             translated_name = translate_text(block_name)
-
-            step_names = " ".join(
-                translate_text(get_child_text(s, "NAME"))
-                for s in block.findall(".//STEP")
-            )
+            step_names = " ".join(translate_text(get_child_text(s, "NAME")) for s in block.findall(".//STEP"))
 
             if search:
                 search_value = search.lower()
-                if search_value not in translated_name.lower() and search_value not in step_names.lower():
+                if search_value not in translated_name.lower() and search_value not in step_names.lower() and search_value not in translated_procedure.lower():
                     continue
 
-            request_count = len(block.findall(".//RESTFUL-API-REQUEST"))
-            step_count = len(block.findall(".//STEP"))
+            visible_blocks.append((b_index, translated_name))
 
-            label = f"{b_index}. {translated_name}"
-            if step_count:
-                label += f" [{step_count}]"
-            if request_count:
-                label += f" ({request_count} API)"
+        if search and not visible_blocks and search.lower() not in translated_procedure.lower():
+            continue
 
-            is_selected_block = (
-                st.session_state.selected_kind in {"block", "step"}
-                and st.session_state.selected_block_index == b_index
-            )
+        is_selected_procedure = (
+            st.session_state.selected_kind in {"procedure", "block", "step"}
+            and st.session_state.selected_procedure_index == p_index
+        )
 
-            if st.button(
-                label,
-                key=f"block_{b_index}",
-                use_container_width=True,
-                type="primary" if is_selected_block else "secondary",
-            ):
-                set_selection("block", selected_block_index=b_index, selected_step_index=None)
+        if st.button(
+            translated_procedure,
+            key=f"procedure_{p_index}",
+            use_container_width=True,
+            type="primary" if is_selected_procedure else "secondary",
+        ):
+            set_selection("procedure", selected_procedure_index=p_index, selected_block_index=None, selected_step_index=None)
 
-            if is_selected_block:
-                st.markdown(f"**{tr('steps')}**")
+        if is_selected_procedure:
+            for b_index, translated_name in visible_blocks:
+                is_selected_block = (
+                    st.session_state.selected_kind in {"block", "step"}
+                    and st.session_state.selected_block_index == b_index
+                )
 
-                for s_index, step in enumerate(block.findall(".//STEP")):
-                    step_name = get_child_text(step, "NAME") or f"Step {s_index + 1}"
-                    step_label = f"{s_index + 1}. {translate_text(step_name)}"
-
-                    api_count = len(step.findall(".//RESTFUL-API-REQUEST"))
-                    if api_count:
-                        step_label += f" ({api_count} API)"
-
-                    is_selected_step = (
-                        st.session_state.selected_kind == "step"
-                        and st.session_state.selected_block_index == b_index
-                        and st.session_state.selected_step_index == s_index
+                if st.button(
+                    f"{b_index}. {translated_name}",
+                    key=f"block_{b_index}",
+                    use_container_width=True,
+                    type="primary" if is_selected_block else "secondary",
+                ):
+                    set_selection(
+                        "block",
+                        selected_procedure_index=p_index,
+                        selected_block_index=b_index,
+                        selected_step_index=None,
                     )
 
-                    if st.button(
-                        step_label,
-                        key=f"step_{b_index}_{s_index}",
-                        use_container_width=True,
-                        type="primary" if is_selected_step else "secondary",
-                    ):
-                        set_selection("step", selected_block_index=b_index, selected_step_index=s_index)
-
-    st.markdown("</div>", unsafe_allow_html=True)
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 with middle:
