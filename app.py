@@ -244,6 +244,18 @@ st.markdown(
         font-weight: 500;
     }
 
+    [data-testid="stCodeBlock"] pre,
+    [data-testid="stCode"] pre {
+        color: #f7fbff !important;
+    }
+
+    [data-testid="stCodeBlock"] span,
+    [data-testid="stCode"] span,
+    [data-testid="stCodeBlock"] code,
+    [data-testid="stCode"] code {
+        color: #f7fbff !important;
+    }
+
     .stMarkdown {
         color: var(--scout-text) !important;
     }
@@ -857,7 +869,6 @@ ibn_required = get_child_text(root, "IBN-REQUIRED")
 left, middle, right = st.columns([1.25, 1.15, 2.6])
 
 with left:
-    st.markdown('<div class="panel">', unsafe_allow_html=True)
     st.markdown(f'<div class="section-title">{tr("navigation")}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="muted-text">{tr("current_selection")}: {st.session_state.selected_kind.title()}</div>', unsafe_allow_html=True)
 
@@ -945,11 +956,9 @@ with left:
                     )
 
     st.markdown('</div>', unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
 
 
 with middle:
-    st.markdown('<div class="panel sticky-panel">', unsafe_allow_html=True)
     st.markdown(f'<div class="section-title">{tr("items")}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="breadcrumb">{get_breadcrumb(doc_name, procedures, blocks)}</div>', unsafe_allow_html=True)
 
@@ -1031,11 +1040,7 @@ with middle:
                 ):
                     set_selection("step", selected_block_index=b_index, selected_step_index=s_index)
 
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
 with right:
-    st.markdown('<div class="panel sticky-panel">', unsafe_allow_html=True)
     st.markdown(f'<div class="section-title">{tr("details")}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="breadcrumb">{get_breadcrumb(doc_name, procedures, blocks)}</div>', unsafe_allow_html=True)
 
@@ -1246,5 +1251,3 @@ with right:
                                 st.code(html.unescape(row.get("Output")), language="json")
     else:
         st.info(tr("select_item"))
-
-    st.markdown("</div>", unsafe_allow_html=True)
