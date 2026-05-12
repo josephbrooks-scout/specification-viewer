@@ -918,6 +918,9 @@ else:
     st.sidebar.warning("GitHub integration not configured")
 
 # Fallback: Manual GitHub file URL loader
+# TODO: Replace this manual URL flow with automatic recursive discovery of all
+# XML files under configured repository paths so users can browse/select files
+# directly from the UI without pasting URLs.
 st.sidebar.markdown("---")
 st.sidebar.markdown("**Manual File URL**")
 manual_url = st.sidebar.text_input(

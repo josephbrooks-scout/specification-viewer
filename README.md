@@ -26,6 +26,12 @@ This application allows users to upload Volkswagen / Scout XML specification fil
 
 - Local browser-based app using Streamlit
 
+## Current Limitation and Required Fix
+
+- Current limitation: in some environments users may need to paste a manual GitHub raw file URL to load remote XML files.
+- Required fix: remove manual URL entry and automatically discover all project XML files from the configured GitHub repository/path.
+- Required UI behavior: present all current XML files in grouped/filterable selectors (for example by system folder), so users can load files directly from the sidebar.
+
 ## Jira Automation
 
 The app includes a Jira automation panel in the sidebar.
