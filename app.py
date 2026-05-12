@@ -6,6 +6,7 @@ import pandas as pd
 import xml.etree.ElementTree as ET
 
 from jira_automation import JiraClient, collect_block_titles, format_task_title
+from github_file_browser import get_github_browser
 
 st.set_page_config(page_title="Specification Viewer", layout="wide")
 
@@ -815,6 +816,65 @@ vehicle_path = next((Path(__file__).with_name(name) for name in vehicle_candidat
 
 xml_file = st.sidebar.file_uploader(tr("upload_xml"), type=["xml"])
 
+# GitHub Remote Files Browser
+st.sidebar.markdown("---")
+st.sidebar.markdown("**Remote Files (GitHub)**")
+
+browser = get_github_browser()
+github_file = None
+
+if browser:
+    try:
+        files = browser.list_files()
+        if files:
+            # Group files by system
+            groups = browser.group_files_by_system(files)
+            
+            # System selector
+            system = st.sidebar.selectbox(
+                "Select System",
+                options=list(groups.keys()),
+                key="github_system_select"
+            )
+            
+            # File selector for selected system
+            if system and system in groups:
+                file_names = [f.name for f in groups[system]]
+                selected_file_name = st.sidebar.selectbox(
+                    "Select File",
+                    options=file_names,
+                    key="github_file_select"
+                )
+                
+                # Find the selected file object
+                selected_file = next((f for f in groups[system] if f.name == selected_file_name), None)
+                
+                # Load button
+                if st.sidebar.button("Load from GitHub", use_container_width=True):
+                    if selected_file:
+                        with st.spinner("Downloading file..."):
+                            content = browser.download_file(selected_file.path)
+                            if content:
+                                github_file = content
+                                st.session_state.github_file_loaded = True
+                                st.success(f"Loaded: {selected_file.name}")
+                            else:
+                                st.error("Failed to download file from GitHub")
+        else:
+            st.sidebar.warning("No XML files found in remote repository")
+    except Exception as e:
+        st.sidebar.error(f"Error accessing remote files: {e}")
+else:
+    st.sidebar.warning("GitHub integration not configured")
+
+# Determine which file to use: uploaded or remote
+if xml_file and not github_file:
+    file_to_process = xml_file
+elif github_file:
+    file_to_process = github_file
+else:
+    file_to_process = None
+
 vehicle_bg_style = ""
 if vehicle_path is not None:
     suffix = vehicle_path.suffix.lower().lstrip(".")
@@ -827,7 +887,7 @@ if vehicle_path is not None:
         " background-size: cover; background-position: center;"
     )
 
-if not xml_file:
+if not file_to_process:
     col1, col2, col3 = st.columns([0.2, 2.6, 0.2])
     with col2:
         logo_html = ""
@@ -857,8 +917,13 @@ if not xml_file:
     st.stop()
 
 try:
-    tree = ET.parse(xml_file)
-    root = tree.getroot()
+    if isinstance(file_to_process, str):
+        # File content from GitHub
+        root = ET.fromstring(file_to_process)
+    else:
+        # Uploaded file object
+        tree = ET.parse(file_to_process)
+        root = tree.getroot()
 except ET.ParseError as e:
     st.error(f"Invalid XML file: {e}")
     st.stop()
