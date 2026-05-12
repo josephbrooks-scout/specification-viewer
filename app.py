@@ -5,6 +5,8 @@ import streamlit as st
 import pandas as pd
 import xml.etree.ElementTree as ET
 
+from jira_automation import JiraClient, collect_block_titles, format_task_title
+
 st.set_page_config(page_title="Specification Viewer", layout="wide")
 
 st.markdown(
@@ -277,6 +279,25 @@ st.markdown(
     div[data-baseweb="input"] input,
     div[data-baseweb="select"] input,
     textarea {
+        color: var(--scout-text) !important;
+    }
+
+    /* Fix dropdown menu text readability */
+    div[data-baseweb="select"] [role="option"] {
+        color: var(--scout-text) !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+    }
+
+    div[data-baseweb="select"] [role="option"]:hover {
+        background: rgba(12, 42, 63, 0.1) !important;
+    }
+
+    div[data-baseweb="select"] [role="listbox"] {
+        background: rgba(255, 255, 255, 0.98) !important;
+    }
+
+    /* Ensure select button text is visible */
+    [data-testid="stSelectOption"] {
         color: var(--scout-text) !important;
     }
 
@@ -861,6 +882,90 @@ objectives_df = parse_objectives(root)
 slaves_df = parse_slaves(root)
 diag_df = parse_diag_infos(root)
 environment_df = parse_environment(root)
+
+# Jira automation state is kept in session so users can create issues in batches.
+if "jira_results" not in st.session_state:
+    st.session_state.jira_results = []
+
+with st.sidebar.expander("Jira Automation", expanded=False):
+    jira_url = st.text_input("Jira URL", placeholder="https://your-domain.atlassian.net")
+    jira_username = st.text_input("Jira Username / Email")
+    jira_api_token = st.text_input("Jira API Token", type="password")
+    jira_project_key = st.text_input("Project Key", placeholder="PROJ")
+    jira_parent_key = st.text_input("Parent Issue Key (optional)", placeholder="PROJ-123")
+    jira_issue_type = st.selectbox("Issue Type", ["Task", "Sub-task"])
+
+    block_titles = collect_block_titles(blocks, get_child_text)
+    transformed_titles = [format_task_title(title) for title in block_titles]
+
+    if st.button("Test Jira Connection", use_container_width=True):
+        if not jira_url or not jira_username or not jira_api_token:
+            st.error("Please provide Jira URL, username, and API token.")
+        else:
+            client = JiraClient(jira_url, jira_username, jira_api_token)
+            result = client.test_connection()
+            if result.ok:
+                st.success(result.message)
+            else:
+                st.error(result.message)
+
+    if st.button("Preview Task Titles", use_container_width=True):
+        if not transformed_titles:
+            st.info("No BLOCK names found in this XML.")
+        else:
+            preview_df = pd.DataFrame(
+                {
+                    "Original": block_titles,
+                    "Transformed": transformed_titles,
+                }
+            )
+            st.dataframe(preview_df, use_container_width=True, hide_index=True)
+
+    if st.button("Create Jira Tasks", use_container_width=True, type="primary"):
+        if not jira_url or not jira_username or not jira_api_token:
+            st.error("Please provide Jira URL, username, and API token.")
+        elif not jira_project_key:
+            st.error("Project key is required.")
+        elif not transformed_titles:
+            st.error("No BLOCK names found to create tasks.")
+        elif jira_issue_type == "Sub-task" and not jira_parent_key:
+            st.error("Parent issue key is required for Sub-task creation.")
+        else:
+            client = JiraClient(jira_url, jira_username, jira_api_token)
+            created_count = 0
+            failed_count = 0
+            results = []
+
+            for transformed in transformed_titles:
+                response = client.create_issue(
+                    project_key=jira_project_key,
+                    summary=transformed,
+                    issue_type=jira_issue_type,
+                    parent_key=jira_parent_key or None,
+                )
+                if response.ok:
+                    created_count += 1
+                else:
+                    failed_count += 1
+
+                results.append(
+                    {
+                        "Summary": transformed,
+                        "Status": "Created" if response.ok else "Failed",
+                        "Issue Key": response.issue_key or "",
+                        "Details": response.message,
+                    }
+                )
+
+            st.session_state.jira_results = results
+            if created_count:
+                st.success(f"Created {created_count} issue(s).")
+            if failed_count:
+                st.warning(f"Failed to create {failed_count} issue(s).")
+
+    if st.session_state.jira_results:
+        st.markdown("Latest Jira Run")
+        st.dataframe(pd.DataFrame(st.session_state.jira_results), use_container_width=True, hide_index=True)
 
 doc_name = get_child_text(root, "NAME") or clean_tag(root.tag)
 release_date = get_child_text(root, "RELEASE-DATE")

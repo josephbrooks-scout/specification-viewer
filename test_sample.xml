@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SPECIFICATION id="SPEC-001" version="1.0">
+  <NAME>Test Specification</NAME>
+  <RELEASE-DATE>2026-05-12</RELEASE-DATE>
+  <PROCEDURE>
+    <NAME>Test Procedure 1</NAME>
+    <BLOCK>
+      <NAME>Initialize System</NAME>
+      <DESC>Initial setup block</DESC>
+    </BLOCK>
+    <BLOCK>
+      <NAME>Configure Parameters</NAME>
+      <DESC>Configuration block</DESC>
+    </BLOCK>
+    <BLOCK>
+      <NAME>Run Diagnostics</NAME>
+      <DESC>Diagnostic block</DESC>
+    </BLOCK>
+  </PROCEDURE>
+</SPECIFICATION>
