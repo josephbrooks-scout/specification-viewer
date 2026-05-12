@@ -4,6 +4,7 @@ from pathlib import Path
 import streamlit as st
 import pandas as pd
 import xml.etree.ElementTree as ET
+import requests
 
 from jira_automation import JiraClient, collect_block_titles, format_task_title
 from github_file_browser import get_github_browser
