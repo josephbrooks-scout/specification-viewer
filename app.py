@@ -1,13 +1,62 @@
 import html
 import base64
+import os
+from urllib.parse import urlparse
 from pathlib import Path
 import streamlit as st
 import pandas as pd
 import xml.etree.ElementTree as ET
 import requests
+from dotenv import load_dotenv
 
 from jira_automation import JiraClient, collect_block_titles, format_task_title
 from github_file_browser import get_github_browser
+
+
+def normalize_github_file_url(url: str) -> tuple[str | None, str | None]:
+    """Normalize supported GitHub URLs into a stable raw URL.
+
+    Returns (normalized_url, error_message).
+    """
+    cleaned = url.strip()
+    if cleaned.startswith("ehttp://") or cleaned.startswith("ehttps://"):
+        cleaned = cleaned[1:]
+
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https"):
+        return None, "URL must start with http:// or https://"
+
+    host = parsed.netloc.lower()
+    path = parsed.path.strip("/")
+
+    if host == "raw.githubusercontent.com":
+        # Support both:
+        # /owner/repo/branch/path/to/file.xml
+        # /owner/repo/refs/heads/branch/path/to/file.xml
+        parts = path.split("/")
+        if len(parts) < 4:
+            return None, "Raw GitHub URL is incomplete"
+        owner, repo = parts[0], parts[1]
+        if len(parts) >= 6 and parts[2] == "refs" and parts[3] == "heads":
+            branch = parts[4]
+            file_path = "/".join(parts[5:])
+        else:
+            branch = parts[2]
+            file_path = "/".join(parts[3:])
+        normalized = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{file_path}"
+        return normalized, None
+
+    if host == "github.com":
+        # Support /owner/repo/blob/branch/path/to/file.xml
+        parts = path.split("/")
+        if len(parts) >= 5 and parts[2] == "blob":
+            owner, repo, branch = parts[0], parts[1], parts[3]
+            file_path = "/".join(parts[4:])
+            normalized = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{file_path}"
+            return normalized, None
+        return None, "Use a file URL (not a repository or folder URL)"
+
+    return cleaned, None
 
 st.set_page_config(page_title="Specification Viewer", layout="wide")
 
@@ -880,20 +929,23 @@ manual_url = st.sidebar.text_input(
 if manual_url and st.sidebar.button("Load from URL", use_container_width=True):
     try:
         with st.spinner("Downloading file..."):
-            # Add GitHub token to headers if available (for authenticated access)
-            headers = {}
-            try:
-                from dotenv import load_dotenv
-                import os
+            normalized_url, normalize_error = normalize_github_file_url(manual_url)
+            if normalize_error:
+                st.error(normalize_error)
+                response = None
+            else:
+                # Use PAT from .env for private/SAML-protected repositories.
+                # This avoids relying on temporary query tokens in pasted URLs.
                 load_dotenv()
-                token = os.getenv('GITHUB_TOKEN')
+                token = os.getenv("GITHUB_TOKEN")
+                headers = {"Accept": "application/vnd.github.raw"}
                 if token:
-                    headers['Authorization'] = f'token {token}'
-            except:
+                    headers["Authorization"] = f"token {token}"
+                response = requests.get(normalized_url, headers=headers, timeout=15)
+
+            if response is None:
                 pass
-            
-            response = requests.get(manual_url, headers=headers, timeout=10)
-            if response.status_code == 200:
+            elif response.status_code == 200:
                 github_file = response.text
                 st.session_state.github_file_loaded = True
                 st.success(f"Loaded from URL")
