@@ -880,7 +880,19 @@ manual_url = st.sidebar.text_input(
 if manual_url and st.sidebar.button("Load from URL", use_container_width=True):
     try:
         with st.spinner("Downloading file..."):
-            response = requests.get(manual_url, timeout=10)
+            # Add GitHub token to headers if available (for authenticated access)
+            headers = {}
+            try:
+                from dotenv import load_dotenv
+                import os
+                load_dotenv()
+                token = os.getenv('GITHUB_TOKEN')
+                if token:
+                    headers['Authorization'] = f'token {token}'
+            except:
+                pass
+            
+            response = requests.get(manual_url, headers=headers, timeout=10)
             if response.status_code == 200:
                 github_file = response.text
                 st.session_state.github_file_loaded = True
