@@ -867,6 +867,28 @@ if browser:
 else:
     st.sidebar.warning("GitHub integration not configured")
 
+# Fallback: Manual GitHub file URL loader
+st.sidebar.markdown("---")
+st.sidebar.markdown("**Manual File URL**")
+manual_url = st.sidebar.text_input(
+    "Paste raw GitHub URL",
+    placeholder="https://raw.githubusercontent.com/...",
+    key="github_manual_url"
+)
+
+if manual_url and st.sidebar.button("Load from URL", use_container_width=True):
+    try:
+        with st.spinner("Downloading file..."):
+            response = requests.get(manual_url, timeout=10)
+            if response.status_code == 200:
+                github_file = response.text
+                st.session_state.github_file_loaded = True
+                st.success(f"Loaded from URL")
+            else:
+                st.error(f"Failed to download (HTTP {response.status_code})")
+    except Exception as e:
+        st.error(f"Error loading file: {e}")
+
 # Determine which file to use: uploaded or remote
 if xml_file and not github_file:
     file_to_process = xml_file
